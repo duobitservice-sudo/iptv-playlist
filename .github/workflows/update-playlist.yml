@@ -6,11 +6,13 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
 
 concurrency:
-  group: update-playlist
-  cancel-in-progress: false
+  group: github-pages
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -21,17 +23,19 @@ jobs:
         with:
           python-version: "3.x"
       - name: Build combined playlist
-        run: |
-          python build_playlist.py
-          cp public/playlist.m3u playlist.m3u
-      - name: Publish latest playlist to private repository
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add playlist.m3u
-          if git diff --cached --quiet; then
-            echo "Playlist has no changes."
-          else
-            git commit -m "Update generated IPTV playlist"
-            git push
-          fi
+        run: python build_playlist.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
