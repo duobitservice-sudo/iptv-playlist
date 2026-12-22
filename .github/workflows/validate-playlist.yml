@@ -1,5 +1,7 @@
 name: Build and check playlist
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
   schedule:
     - cron: "23 5 * * 1"
@@ -14,6 +16,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Syntax check
+        run: python -m py_compile build_playlist.py check_streams.py research_discovery.py
       - name: Build M3U
         run: python build_playlist.py
       - name: Check stream endpoints
