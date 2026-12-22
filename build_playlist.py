@@ -100,6 +100,16 @@ EXTRA_ALBANIAN = [
         "id": "ReportTV.al", "logo": "https://i.imgur.com/yuRDJYY.png", "group": "Albania / News",
     },
     {
+        "name": "NTV",
+        "url": "https://protokolldns.xyz/ntv.l.i.v.e5547892023/index.m3u8",
+        "id": "NTV.al", "logo": "", "group": "Albania",
+    },
+    {
+        "name": "TV Johaniter",
+        "url": "https://protokolldns.xyz/johaniterweb44547dsd/index.m3u8",
+        "id": "TVJohaniter.al", "logo": "", "group": "Albania",
+    },
+    {
         "name": "Fieri TV",
         "url": "https://live.fieritv.com/hls/fieritv/index.m3u8",
         "id": "FieriTv.al", "logo": "", "group": "Albania",
@@ -166,7 +176,7 @@ def main():
             'tvg-id="' + channel["id"] + '"',
             'tvg-country="AL"',
             'tvg-language="Albanian"',
-            'group-title="' + channel["group"] + '"',
+            'group-title="Albania"',
         ]
         if channel.get("logo"):
             attrs.insert(0, 'tvg-logo="' + channel["logo"] + '"')
