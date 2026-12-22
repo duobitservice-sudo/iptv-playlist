@@ -99,6 +99,11 @@ EXTRA_ALBANIAN = [
         "url": "https://deb10stream.duckdns.org/hls/stream.m3u8",
         "id": "ReportTV.al", "logo": "https://i.imgur.com/yuRDJYY.png", "group": "Albania / News",
     },
+    {
+        "name": "Fieri TV",
+        "url": "https://live.fieritv.com/hls/fieritv/index.m3u8",
+        "id": "FieriTv.al", "logo": "", "group": "Albania",
+    },
 ]
 
 
