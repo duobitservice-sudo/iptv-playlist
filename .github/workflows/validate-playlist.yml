@@ -1,0 +1,26 @@
+name: Build and check playlist
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 5 * * 1"
+permissions:
+  contents: read
+jobs:
+  build-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build M3U
+        run: python build_playlist.py
+      - name: Check stream endpoints
+        run: python check_streams.py public/playlist.m3u --out-dir reports
+      - name: Upload private-run report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: stream-check-report
+          path: reports/
+          retention-days: 7
