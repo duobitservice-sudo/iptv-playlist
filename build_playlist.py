@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Combine public IPTV-org country M3U lists into one TiviMate playlist."""
+"""Combine public IPTV-org country M3U lists with extra Albanian stream candidates.
+
+Extra streams are publicly listed candidates, not uptime or licensing guarantees.
+Review them periodically and remove any stream you are not authorized to use.
+"""
 import os
 import re
 import sys
@@ -14,7 +18,22 @@ COUNTRIES = [
     ("United States", "us"),
 ]
 BASE = "https://iptv-org.github.io/iptv/countries/{}.m3u"
-USER_AGENT = "iptv-playlist-builder/1.0"
+USER_AGENT = "iptv-playlist-builder/1.1"
+
+# Additional Albanian-language news, public-interest and music stream leads.
+# Sources: broadcaster/player domains and publicly indexed IPTV directories/forums.
+# Some streams may be geo-restricted, temporary, or withdrawn by their operators.
+EXTRA_ALBANIAN = [
+    ('A2 CNN', 'https://tv.a2news.com/live/smil:a2cnnweb.stream.smil/playlist.m3u8'),
+    ('Syri TV', 'https://stream.syritv.al/live/syritv/playlist.m3u8'),
+    ('AlbKanale Music TV', 'https://albportal.net/albkanalemusic.m3u8'),
+    ('Euronews Albania', 'https://gjirafa-video-live.gjirafa.net/gjvideo-live/2dw-zuf-1c9-pxu/index.m3u8'),
+    ('News24 Albania', 'https://tv.balkanweb.com/news24/livestream/playlist.m3u8'),
+    ('Vizion Plus', 'https://tringliveviz.akamaized.net/delta/105/out/u/qwaszxerdfcvrtryuy.m3u8'),
+    ('Zjarr TV', 'https://zjarr.future.al/hls/playlist.m3u8'),
+    ('TV7 Albania', 'https://vs.sednastream.com:1936/tv7/tv7/playlist.m3u8'),
+    ('Alpo TV', 'https://vs.sednastream.com:1936/alportv/alportv/playlist.m3u8'),
+]
 
 
 def fetch(code):
@@ -31,7 +50,7 @@ def entries(text, country):
             continue
         if line.startswith("#EXTINF:"):
             info = line
-        elif line.startswith("http://") or line.startswith("https://"):
+        elif line.startswith(("http://", "https://")):
             if info:
                 if 'group-title="' in info:
                     info = re.sub(r'group-title="([^"]*)"',
@@ -57,6 +76,16 @@ def main():
         except (HTTPError, URLError, TimeoutError, OSError) as exc:
             failures.append(country)
             print(f"WARNING: {country}: {exc}", file=sys.stderr)
+
+    extra_count = 0
+    for name, url in EXTRA_ALBANIAN:
+        if url not in seen:
+            seen.add(url)
+            info = (f'#EXTINF:-1 tvg-country="AL" tvg-language="Albanian" '
+                    f'group-title="Albania / Extra candidates",{name}')
+            result.append((info, url))
+            extra_count += 1
+    print(f"Albania extra candidates: {extra_count}")
 
     if not result:
         print("No streams collected; refusing to publish an empty playlist.", file=sys.stderr)
