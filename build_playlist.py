@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Combine public IPTV-org country M3U lists with extra Albanian stream candidates.
+"""Build a personal M3U from iptv-org country lists and public Albanian stream leads.
 
-Extra streams are publicly listed candidates, not uptime or licensing guarantees.
-Review them periodically and remove any stream you are not authorized to use.
+Extra entries are discovery candidates, not uptime or licensing guarantees.
+Only keep streams you are authorized to watch and use.
 """
 import os
 import re
@@ -18,21 +18,77 @@ COUNTRIES = [
     ("United States", "us"),
 ]
 BASE = "https://iptv-org.github.io/iptv/countries/{}.m3u"
-USER_AGENT = "iptv-playlist-builder/1.1"
+USER_AGENT = "iptv-playlist-builder/2.0"
 
-# Additional Albanian-language news, public-interest and music stream leads.
-# Sources: broadcaster/player domains and publicly indexed IPTV directories/forums.
-# Some streams may be geo-restricted, temporary, or withdrawn by their operators.
+# Publicly indexed Albanian-language stream leads. Direct HLS endpoints only;
+# pages, social-media URLs and subscription/tokenized links are intentionally omitted.
+# Discovery references: Free-TV/IPTV Albania list and FreeIPTV Albanian directory.
 EXTRA_ALBANIAN = [
-    ('A2 CNN', 'https://tv.a2news.com/live/smil:a2cnnweb.stream.smil/playlist.m3u8'),
-    ('Syri TV', 'https://stream.syritv.al/live/syritv/playlist.m3u8'),
-    ('AlbKanale Music TV', 'https://albportal.net/albkanalemusic.m3u8'),
-    ('Euronews Albania', 'https://gjirafa-video-live.gjirafa.net/gjvideo-live/2dw-zuf-1c9-pxu/index.m3u8'),
-    ('News24 Albania', 'https://tv.balkanweb.com/news24/livestream/playlist.m3u8'),
-    ('Vizion Plus', 'https://tringliveviz.akamaized.net/delta/105/out/u/qwaszxerdfcvrtryuy.m3u8'),
-    ('Zjarr TV', 'https://zjarr.future.al/hls/playlist.m3u8'),
-    ('TV7 Albania', 'https://vs.sednastream.com:1936/tv7/tv7/playlist.m3u8'),
-    ('Alpo TV', 'https://vs.sednastream.com:1936/alportv/alportv/playlist.m3u8'),
+    {
+        "name": "A2 CNN",
+        "url": "https://tv.a2news.com/live/smil:a2cnnweb.stream.smil/playlist.m3u8",
+        "id": "A2CNN.al", "logo": "https://i.imgur.com/TgO3Lzi.png", "group": "Albania / News",
+    },
+    {
+        "name": "Syri TV",
+        "url": "https://stream.syritv.al/SyriTV/index.m3u8",
+        "id": "Syri.al", "logo": "https://i.imgur.com/4zVyj1M.png", "group": "Albania / News",
+    },
+    {
+        "name": "AlbKanale Music TV",
+        "url": "https://albportal.net/albkanalemusic.m3u8",
+        "id": "AlbKanaleMusicTV.al", "logo": "https://i.imgur.com/JdKxscs.png", "group": "Albania / Music",
+    },
+    {
+        "name": "Euronews Albania",
+        "url": "https://gjirafa-video-live.gjirafa.net/gjvideo-live/2dw-zuf-1c9-pxu/index.m3u8",
+        "id": "EuronewsAlbania.al", "logo": "https://i.imgur.com/Skf6vdi.png", "group": "Albania / News",
+    },
+    {
+        "name": "News 24",
+        "url": "https://tv.balkanweb.com/news24/livestream/playlist.m3u8",
+        "id": "News24.al", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/News_24_%28Albania%29.svg/512px-News_24_%28Albania%29.svg.png", "group": "Albania / News",
+    },
+    {
+        "name": "Vizion Plus",
+        "url": "https://tringliveviz.akamaized.net/delta/105/out/u/qwaszxerdfcvrtryuy.m3u8",
+        "id": "VizionPlus.al", "logo": "https://i.imgur.com/6wM3n1Q.png", "group": "Albania / General",
+    },
+    {
+        "name": "Zjarr TV",
+        "url": "https://zjarr.future.al/hls/playlist.m3u8",
+        "id": "ZjarrTV.al", "logo": "", "group": "Albania / General",
+    },
+    {
+        "name": "TV7 Albania",
+        "url": "https://vs.sednastream.com:1936/tv7/tv7/playlist.m3u8",
+        "id": "TV7.al", "logo": "", "group": "Albania / General",
+    },
+    {
+        "name": "Alpo TV",
+        "url": "https://5d00db0e0fcd5.streamlock.net/7236/7236/playlist.m3u8",
+        "id": "AlpoTV.al", "logo": "https://i.imgur.com/Pr4ixiA.png", "group": "Albania / General",
+    },
+    {
+        "name": "CNA",
+        "url": "https://live1.mediadesk.al/cnatvlive.m3u8",
+        "id": "CNA.al", "logo": "https://i.imgur.com/X3ukD5t.png", "group": "Albania / News",
+    },
+    {
+        "name": "Ora News",
+        "url": "https://live1.mediadesk.al/oranews.m3u8",
+        "id": "OraNews.al", "logo": "https://i.imgur.com/ILZY5bJ.png", "group": "Albania / News",
+    },
+    {
+        "name": "Tropoja TV",
+        "url": "https://live.prostream.al/al/smil:tropojatv.smil/playlist.m3u8",
+        "id": "TropojaTelevizion.al", "logo": "", "group": "Albania / Regional",
+    },
+    {
+        "name": "Kanali 7",
+        "url": "https://fe.tring.al/delta/105/out/u/1200_1.m3u8",
+        "id": "Kanali7.al", "logo": "https://i.imgur.com/rL2v9pM.png", "group": "Albania / General",
+    },
 ]
 
 
@@ -53,9 +109,11 @@ def entries(text, country):
         elif line.startswith(("http://", "https://")):
             if info:
                 if 'group-title="' in info:
-                    info = re.sub(r'group-title="([^"]*)"',
-                                  lambda m: 'group-title="' + country + ' / ' + m.group(1) + '"',
-                                  info, count=1)
+                    info = re.sub(
+                        r'group-title="([^"]*)"',
+                        lambda m: 'group-title="' + country + ' / ' + m.group(1) + '"',
+                        info, count=1,
+                    )
                 else:
                     info += ' group-title="' + country + '"'
                 yield info, line
@@ -78,17 +136,25 @@ def main():
             print(f"WARNING: {country}: {exc}", file=sys.stderr)
 
     extra_count = 0
-    for name, url in EXTRA_ALBANIAN:
-        if url not in seen:
-            seen.add(url)
-            info = (f'#EXTINF:-1 tvg-country="AL" tvg-language="Albanian" '
-                    f'group-title="Albania / Extra candidates",{name}')
-            result.append((info, url))
-            extra_count += 1
-    print(f"Albania extra candidates: {extra_count}")
+    for channel in EXTRA_ALBANIAN:
+        url = channel["url"]
+        if url in seen:
+            continue
+        seen.add(url)
+        attrs = [
+            'tvg-id="' + channel["id"] + '"',
+            'tvg-country="AL"',
+            'tvg-language="Albanian"',
+            'group-title="' + channel["group"] + '"',
+        ]
+        if channel.get("logo"):
+            attrs.insert(0, 'tvg-logo="' + channel["logo"] + '"')
+        info = '#EXTINF:-1 ' + " ".join(attrs) + "," + channel["name"]
+        result.append((info, url))
+        extra_count += 1
 
     if not result:
-        print("No streams collected; refusing to publish an empty playlist.", file=sys.stderr)
+        print("No streams collected; refusing to write an empty playlist.", file=sys.stderr)
         return 1
 
     os.makedirs("public", exist_ok=True)
@@ -96,7 +162,8 @@ def main():
         out.write("#EXTM3U\n")
         for info, url in result:
             out.write(info + "\n" + url + "\n")
-    print(f"Wrote {len(result)} streams.")
+    print(f"Albanian extra candidates added: {extra_count}")
+    print(f"Wrote {len(result)} unique streams to public/playlist.m3u.")
     if failures:
         print("Unavailable country sources: " + ", ".join(failures))
     return 0
