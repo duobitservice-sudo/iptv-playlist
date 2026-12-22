@@ -27,7 +27,7 @@ EXTRA_ALBANIAN = [
     {
         "name": "A2 CNN",
         "url": "https://tv.a2news.com/live/smil:a2cnnweb.stream.smil/playlist.m3u8",
-        "id": "A2CNN.al", "logo": "https://i.imgur.com/TgO3Lzi.png", "group": "Albania / News",
+        "id": "A2CNN.al", "logo": "https://i.imgur.com/TgO3Lzi.png", "group": "Albania",
     },
     {
         "name": "Syri TV",
@@ -37,7 +37,7 @@ EXTRA_ALBANIAN = [
     {
         "name": "AlbKanale Music TV",
         "url": "https://albportal.net/albkanalemusic.m3u8",
-        "id": "AlbKanaleMusicTV.al", "logo": "https://i.imgur.com/JdKxscs.png", "group": "Albania / Music",
+        "id": "AlbKanaleMusicTV.al", "logo": "https://i.imgur.com/JdKxscs.png", "group": "Albania",
     },
     {
         "name": "Euronews Albania",
@@ -52,7 +52,7 @@ EXTRA_ALBANIAN = [
     {
         "name": "Vizion Plus",
         "url": "https://tringliveviz.akamaized.net/delta/105/out/u/qwaszxerdfcvrtryuy.m3u8",
-        "id": "VizionPlus.al", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Vizion_Plus.svg/500px-Vizion_Plus.svg.png", "group": "Albania / General",
+        "id": "VizionPlus.al", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Vizion_Plus.svg/500px-Vizion_Plus.svg.png", "group": "Albania",
     },
     {
         "name": "Zjarr TV",
@@ -82,7 +82,7 @@ EXTRA_ALBANIAN = [
     {
         "name": "Tropoja TV",
         "url": "https://live.prostream.al/al/smil:tropojatv.smil/playlist.m3u8",
-        "id": "TropojaTelevizion.al", "logo": "", "group": "Albania / Regional",
+        "id": "TropojaTelevizion.al", "logo": "", "group": "Albania",
     },
     {
         "name": "Kanali 7",
@@ -118,7 +118,13 @@ def entries(text, country):
             info = line
         elif line.startswith(("http://", "https://")):
             if info:
-                if 'group-title="' in info:
+                if country == "Albania":
+                    # Keep every Albanian channel in one TiviMate group.
+                    if 'group-title="' in info:
+                        info = re.sub(r'group-title="[^"]*"', 'group-title="Albania"', info, count=1)
+                    else:
+                        info += ' group-title="Albania"'
+                elif 'group-title="' in info:
                     info = re.sub(
                         r'group-title="([^"]*)"',
                         lambda m: 'group-title="' + country + ' / ' + m.group(1) + '"',
