@@ -12,7 +12,7 @@ python build_playlist.py
 
 This combines country lists from [iptv-org/iptv](https://github.com/iptv-org/iptv) (Albania, Kosovo, Italy, UK and US) with additional Albanian-language HLS candidates. It writes `public/playlist.m3u`.
 
-The Albanian additions include news, music, general and regional candidates (A2 CNN, Syri TV, AlbKanale Music TV, Euronews Albania, News 24, Vizion Plus, Zjarr TV, TV7 Albania, Alpo TV, CNA, Ora News, Tropoja TV and Kanali 7). These are discovery leads from publicly indexed channel lists, not guarantees of operator authorization, availability or playback. Some may be geo-restricted, unstable or withdrawn. Check rights and access terms before use.
+The Albanian additions include news, music, general and regional candidates (A2 CNN, Syri TV, AlbKanale Music TV, Euronews Albania, News 24, Vizion Plus, Zjarr TV, TV7 Albania, Alpo TV, CNA, Ora News, Tropoja TV, Kanali 7, Panorama TV and Report TV). These are discovery leads from publicly indexed channel lists, not guarantees of operator authorization, availability or playback. Some may be geo-restricted, unstable or withdrawn. Check rights and access terms before use.
 
 ## Check stream availability
 
