@@ -52,7 +52,7 @@ EXTRA_ALBANIAN = [
     {
         "name": "Vizion Plus",
         "url": "https://tringliveviz.akamaized.net/delta/105/out/u/qwaszxerdfcvrtryuy.m3u8",
-        "id": "VizionPlus.al", "logo": "https://i.imgur.com/6wM3n1Q.png", "group": "Albania / General",
+        "id": "VizionPlus.al", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Vizion_Plus.svg/500px-Vizion_Plus.svg.png", "group": "Albania / General",
     },
     {
         "name": "Zjarr TV",
@@ -61,8 +61,8 @@ EXTRA_ALBANIAN = [
     },
     {
         "name": "TV7 Albania",
-        "url": "https://vs.sednastream.com:1936/tv7/tv7/playlist.m3u8",
-        "id": "TV7.al", "logo": "", "group": "Albania / General",
+        "url": "https://rpn3.bozztv.com/albaniatv/Med7-TV7Tirana/index.m3u8",
+        "id": "TV7Albania.al", "logo": "https://i.imgur.com/k9WqPLZ.png", "group": "Albania / General",
     },
     {
         "name": "Alpo TV",
@@ -88,6 +88,16 @@ EXTRA_ALBANIAN = [
         "name": "Kanali 7",
         "url": "https://fe.tring.al/delta/105/out/u/1200_1.m3u8",
         "id": "Kanali7.al", "logo": "https://i.imgur.com/rL2v9pM.png", "group": "Albania / General",
+    },
+    {
+        "name": "Panorama TV",
+        "url": "http://198.244.188.94/panorama/livestream/playlist.m3u8",
+        "id": "PanoramaTV.al", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Panorama_logo.svg/500px-Panorama_logo.svg.png", "group": "Albania / News",
+    },
+    {
+        "name": "Report TV",
+        "url": "https://deb10stream.duckdns.org/hls/stream.m3u8",
+        "id": "ReportTV.al", "logo": "https://i.imgur.com/yuRDJYY.png", "group": "Albania / News",
     },
 ]
 
