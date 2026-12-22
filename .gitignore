@@ -1,0 +1,6 @@
+# Personal research output and local credentials
+research_output/
+.env
+.env.*
+__pycache__/
+*.py[cod]
