@@ -1,0 +1,17 @@
+{
+  "reddit_enabled": true,
+  "reddit_queries": [
+    "\"IPTV\" trial",
+    "\"IPTV\" demo",
+    "\"IPTV\" test stream",
+    "\"M3U8\" public test",
+    "\"M3U\" legal test stream"
+  ],
+  "public_forum_feeds": [
+    {
+      "name": "Add a public IPTV forum RSS or Atom feed here",
+      "url": "https://example.com/forum/rss",
+      "enabled": false
+    }
+  ]
+}
