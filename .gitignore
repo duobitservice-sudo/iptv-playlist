@@ -1,5 +1,6 @@
-# Personal research output and local credentials
+# Personal/local generated output and credentials
 research_output/
+reports/
 .env
 .env.*
 __pycache__/
