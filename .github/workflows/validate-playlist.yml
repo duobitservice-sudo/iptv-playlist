@@ -17,10 +17,4 @@ jobs:
       - name: Build M3U
         run: python build_playlist.py
       - name: Check stream endpoints
-        run: python check_streams.py public/playlist.m3u --out-dir reports
-      - name: Upload private-run report artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: stream-check-report
-          path: reports/
-          retention-days: 7
+        run: python check_streams.py public/playlist.m3u --out-dir /tmp/stream-reports
